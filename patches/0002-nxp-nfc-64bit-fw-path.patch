@@ -1,0 +1,14 @@
+--- a/vendor/nxp/opensource/pn5xx/halimpl/halimpl/inc/Nxp_Features.h
++++ b/vendor/nxp/opensource/pn5xx/halimpl/halimpl/inc/Nxp_Features.h
+@@ -24,7 +24,11 @@
+ 
+ #define STRMAX_1 40
+ #define STRMAX_2 100
++#ifdef __LP64__
++#define FW_DLL_ROOT_DIR "/vendor/lib64/"
++#else
+ #define FW_DLL_ROOT_DIR "/vendor/lib/"
++#endif
+ #define FW_DLL_EXTENSION ".so"
+ 
+ #define FW_MOBILE_MAJOR_NUMBER_PN553 0x01

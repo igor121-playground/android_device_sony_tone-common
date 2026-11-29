@@ -1,0 +1,24 @@
+diff --git a/mm-video-v4l2/vidc/vdec/Android.mk b/mm-video-v4l2/vidc/vdec/Android.mk
+index cca34211c..15be7ee70 100644
+--- a/mm-video-v4l2/vidc/vdec/Android.mk
++++ b/mm-video-v4l2/vidc/vdec/Android.mk
+@@ -20,6 +20,7 @@ libmm-vdec-def += -DENABLE_DEBUG_ERROR
+ libmm-vdec-def += -UINPUT_BUFFER_LOG
+ libmm-vdec-def += -UOUTPUT_BUFFER_LOG
+ libmm-vdec-def += -Wno-parentheses
++libmm-vdec-def += -Wno-switch
+ libmm-vdec-def += -D_ANDROID_ICS_
+ libmm-vdec-def += -D_MSM8974_
+ libmm-vdec-def += -DPROCESS_EXTRADATA_IN_OUTPUT_PORT
+diff --git a/mm-video-v4l2/vidc/venc/Android.mk b/mm-video-v4l2/vidc/venc/Android.mk
+index 1a964ad9a..b12f8c40e 100644
+--- a/mm-video-v4l2/vidc/venc/Android.mk
++++ b/mm-video-v4l2/vidc/venc/Android.mk
+@@ -48,6 +48,7 @@ endif
+ 
+ ifeq ($(TARGET_KERNEL_VERSION), 4.9)
+ libmm-venc-def += -D_TARGET_KERNEL_VERSION_49_
++libmm-venc-def += -Wno-switch
+ endif
+ 
+ ifeq ($(call is-board-platform-in-list, $(TARGETS_THAT_SUPPORT_UBWC)),true)

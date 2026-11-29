@@ -1,0 +1,14 @@
+# Platform-private file contexts for Sony tone (dora)
+#
+# BOARD_ROOT_EXTRA_SYMLINKS creates /firmware, /dsp, /bt_firmware and /persist
+# in the system image root.  They are symlinks into /vendor (resp. /mnt) and
+# must have a label, otherwise e2fsdroid fails while generating system.img:
+#   "set_selinux_xattr: No such file or directory searching for label"
+#
+# Only platform types may be used here (this is merged into the system/plat
+# policy, which cannot reference vendor types).
+#
+/dsp                u:object_r:rootfs:s0
+/firmware(/.*)?     u:object_r:rootfs:s0
+/bt_firmware(/.*)?  u:object_r:rootfs:s0
+/persist(/.*)?      u:object_r:rootfs:s0

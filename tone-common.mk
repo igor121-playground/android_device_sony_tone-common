@@ -34,67 +34,67 @@ PRODUCT_AAPT_PREF_CONFIG := xxhdpi
 # Init scripts and fstab
 # ---------------------------------------------------------------------------
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/rootdir/etc/fstab.qcom:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.qcom \
-    $(LOCAL_PATH)/rootdir/etc/fstab.qcom:$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom \
-    $(LOCAL_PATH)/rootdir/etc/init.recovery.qcom.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.qcom.rc \
-    $(LOCAL_PATH)/rootdir/etc/ueventd.rc:$(TARGET_COPY_OUT_VENDOR)/ueventd.rc \
-    $(LOCAL_PATH)/rootdir/etc/init.qcom.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.qcom.rc \
-    $(LOCAL_PATH)/rootdir/etc/init.qcom.power.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.qcom.power.rc \
-    $(LOCAL_PATH)/rootdir/etc/init.usb.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.usb.rc
+    $(LOCAL_PATH)/config/init/fstab.qcom:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.qcom \
+    $(LOCAL_PATH)/config/init/fstab.qcom:$(TARGET_COPY_OUT_RAMDISK)/fstab.qcom \
+    $(LOCAL_PATH)/config/init/init.recovery.qcom.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.qcom.rc \
+    $(LOCAL_PATH)/config/init/ueventd.rc:$(TARGET_COPY_OUT_VENDOR)/ueventd.rc \
+    $(LOCAL_PATH)/config/init/init.qcom.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.qcom.rc \
+    $(LOCAL_PATH)/config/init/init.qcom.power.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.qcom.power.rc \
+    $(LOCAL_PATH)/config/init/init.usb.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.usb.rc
 
 # Daemons
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/rootdir/etc/adb_tcp.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/adb_tcp.rc \
-    $(LOCAL_PATH)/rootdir/etc/adsprpcd.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/adsprpcd.rc \
-    $(LOCAL_PATH)/rootdir/etc/rild2.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/rild2.rc \
-    $(LOCAL_PATH)/rootdir/etc/btaddr.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/btaddr.rc \
-    $(LOCAL_PATH)/rootdir/etc/irsc_util.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/irsc_util.rc \
-    $(LOCAL_PATH)/rootdir/etc/mlog_qmi.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/mlog_qmi.rc \
-    $(LOCAL_PATH)/rootdir/etc/per-proxy.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/per-proxy.rc \
-    $(LOCAL_PATH)/rootdir/etc/per-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/per-service.rc \
-    $(LOCAL_PATH)/rootdir/etc/qseecom.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/qseecom.rc \
-    $(LOCAL_PATH)/rootdir/etc/rmt_storage.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/rmt_storage.rc \
-    $(LOCAL_PATH)/rootdir/etc/sct_service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/sct_service.rc \
-    $(LOCAL_PATH)/rootdir/etc/sensors.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/sensors.rc \
-    $(LOCAL_PATH)/rootdir/etc/tad.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/tad.rc \
-    $(LOCAL_PATH)/rootdir/etc/ta_qmi.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/ta_qmi.rc \
-    $(LOCAL_PATH)/rootdir/etc/tftp_server.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/tftp_server.rc
+    $(LOCAL_PATH)/config/init/adb_tcp.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/adb_tcp.rc \
+    $(LOCAL_PATH)/config/init/adsprpcd.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/adsprpcd.rc \
+    $(LOCAL_PATH)/config/init/rild2.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/rild2.rc \
+    $(LOCAL_PATH)/config/init/btaddr.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/btaddr.rc \
+    $(LOCAL_PATH)/config/init/irsc_util.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/irsc_util.rc \
+    $(LOCAL_PATH)/config/init/mlog_qmi.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/mlog_qmi.rc \
+    $(LOCAL_PATH)/config/init/per-proxy.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/per-proxy.rc \
+    $(LOCAL_PATH)/config/init/per-service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/per-service.rc \
+    $(LOCAL_PATH)/config/init/qseecom.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/qseecom.rc \
+    $(LOCAL_PATH)/config/init/rmt_storage.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/rmt_storage.rc \
+    $(LOCAL_PATH)/config/init/sct_service.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/sct_service.rc \
+    $(LOCAL_PATH)/config/init/sensors.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/sensors.rc \
+    $(LOCAL_PATH)/config/init/tad.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/tad.rc \
+    $(LOCAL_PATH)/config/init/ta_qmi.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/ta_qmi.rc \
+    $(LOCAL_PATH)/config/init/tftp_server.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/tftp_server.rc
 
 # ---------------------------------------------------------------------------
 # Configuration files
 # ---------------------------------------------------------------------------
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/rootdir/etc/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml \
-    $(LOCAL_PATH)/rootdir/etc/audio_platform_info.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_platform_info.xml \
-    $(LOCAL_PATH)/rootdir/etc/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_configuration.xml \
-    $(LOCAL_PATH)/rootdir/etc/common_primary_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/common_primary_audio_policy_configuration.xml \
-    $(LOCAL_PATH)/rootdir/etc/media_codecs.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs.xml \
-    $(LOCAL_PATH)/rootdir/etc/media_codecs_performance.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_performance.xml \
-    $(LOCAL_PATH)/rootdir/etc/media_profiles_V1_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_V1_0.xml \
-    $(LOCAL_PATH)/rootdir/etc/seccomp_policy/mediacodec.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/mediacodec.policy \
-    $(LOCAL_PATH)/rootdir/etc/libnfc-nci.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-nci.conf \
-    $(LOCAL_PATH)/rootdir/etc/msm_irqbalance.conf:$(TARGET_COPY_OUT_VENDOR)/etc/msm_irqbalance.conf \
-    $(LOCAL_PATH)/rootdir/etc/rqbalance_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/rqbalance_config.xml \
-    $(LOCAL_PATH)/rootdir/etc/gps.conf:$(TARGET_COPY_OUT_VENDOR)/etc/gps.conf \
-    $(LOCAL_PATH)/rootdir/etc/qmi_fw.conf:$(TARGET_COPY_OUT_VENDOR)/etc/qmi_fw.conf \
-    $(LOCAL_PATH)/rootdir/etc/sec_config:$(TARGET_COPY_OUT_VENDOR)/etc/sec_config \
-    $(LOCAL_PATH)/rootdir/etc/gpfspath_oem_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/gpfspath_oem_config.xml \
-    $(LOCAL_PATH)/rootdir/etc/data/dsi_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/data/dsi_config.xml \
-    $(LOCAL_PATH)/rootdir/etc/data/netmgr_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/data/netmgr_config.xml \
-    $(LOCAL_PATH)/rootdir/etc/data/qmi_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/data/qmi_config.xml \
-    $(LOCAL_PATH)/rootdir/etc/public.libraries.txt:$(TARGET_COPY_OUT_VENDOR)/etc/public.libraries.txt \
-    $(LOCAL_PATH)/rootdir/etc/apns-conf.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/apns-conf.xml
+    $(LOCAL_PATH)/config/audio_policy/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml \
+    $(LOCAL_PATH)/config/audio_policy/audio_platform_info.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_platform_info.xml \
+    $(LOCAL_PATH)/config/audio_policy/audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_configuration.xml \
+    $(LOCAL_PATH)/config/audio_policy/common_primary_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/common_primary_audio_policy_configuration.xml \
+    $(LOCAL_PATH)/config/media/media_codecs.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs.xml \
+    $(LOCAL_PATH)/config/media/media_codecs_performance.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_codecs_performance.xml \
+    $(LOCAL_PATH)/config/media/media_profiles_V1_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/media_profiles_V1_0.xml \
+    $(LOCAL_PATH)/config/seccomp/mediacodec.policy:$(TARGET_COPY_OUT_VENDOR)/etc/seccomp_policy/mediacodec.policy \
+    $(LOCAL_PATH)/config/nfc/libnfc-nci.conf:$(TARGET_COPY_OUT_VENDOR)/etc/libnfc-nci.conf \
+    $(LOCAL_PATH)/config/irqbalance/msm_irqbalance.conf:$(TARGET_COPY_OUT_VENDOR)/etc/msm_irqbalance.conf \
+    $(LOCAL_PATH)/config/power/rqbalance_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/rqbalance_config.xml \
+    $(LOCAL_PATH)/config/gps/gps.conf:$(TARGET_COPY_OUT_VENDOR)/etc/gps.conf \
+    $(LOCAL_PATH)/config/qmi/qmi_fw.conf:$(TARGET_COPY_OUT_VENDOR)/etc/qmi_fw.conf \
+    $(LOCAL_PATH)/config/irsc/sec_config:$(TARGET_COPY_OUT_VENDOR)/etc/sec_config \
+    $(LOCAL_PATH)/config/gpfspath_oem_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/gpfspath_oem_config.xml \
+    $(LOCAL_PATH)/config/data/dsi_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/data/dsi_config.xml \
+    $(LOCAL_PATH)/config/data/netmgr_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/data/netmgr_config.xml \
+    $(LOCAL_PATH)/config/data/qmi_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/data/qmi_config.xml \
+    $(LOCAL_PATH)/config/public.libraries.txt:$(TARGET_COPY_OUT_VENDOR)/etc/public.libraries.txt \
+    $(LOCAL_PATH)/config/telephony/apns-conf.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/apns-conf.xml
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/rootdir/etc/wifi/wpa_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant_overlay.conf \
-    $(LOCAL_PATH)/rootdir/etc/wifi/p2p_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/p2p_supplicant_overlay.conf
+    $(LOCAL_PATH)/config/wifi/wpa_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant_overlay.conf \
+    $(LOCAL_PATH)/config/wifi/p2p_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/p2p_supplicant_overlay.conf
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/rootdir/etc/sensors/sensors_settings:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/sensors_settings
+    $(LOCAL_PATH)/config/sensors/sensors_settings:$(TARGET_COPY_OUT_VENDOR)/etc/sensors/sensors_settings
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/usr/idc/clearpad.idc:$(TARGET_COPY_OUT_VENDOR)/usr/idc/clearpad.idc \
-    $(LOCAL_PATH)/configs/usr/keylayout/gpio-keys.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/gpio-keys.kl
+    $(LOCAL_PATH)/config/idc/clearpad.idc:$(TARGET_COPY_OUT_VENDOR)/usr/idc/clearpad.idc \
+    $(LOCAL_PATH)/config/keylayout/gpio-keys.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/gpio-keys.kl
 
 # Audio policy configuration
 PRODUCT_COPY_FILES += \
@@ -114,7 +114,7 @@ PRODUCT_COPY_FILES += \
 
 # NFC EE access rules
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/nfcee_access.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/nfcee_access.xml
+    $(LOCAL_PATH)/config/nfc/nfcee_access.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/nfcee_access.xml
 
 # ---------------------------------------------------------------------------
 # Camera (SODP 9.0 QCamera2)
@@ -172,7 +172,7 @@ PRODUCT_COPY_FILES += \
 
 # Vendor init helper script
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/rootdir/bin/init.qcom.btaddr.sh:$(TARGET_COPY_OUT_VENDOR)/bin/init.qcom.btaddr.sh
+    $(LOCAL_PATH)/config/init/init.qcom.btaddr.sh:$(TARGET_COPY_OUT_VENDOR)/bin/init.qcom.btaddr.sh
 
 # ---------------------------------------------------------------------------
 # HIDL shims

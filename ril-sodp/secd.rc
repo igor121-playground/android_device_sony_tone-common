@@ -1,0 +1,9 @@
+service vendor.secd /vendor/bin/secd
+    class core
+    user root
+    group system
+
+service vendor.iddd /vendor/bin/iddd
+    class core
+    user root
+    group system

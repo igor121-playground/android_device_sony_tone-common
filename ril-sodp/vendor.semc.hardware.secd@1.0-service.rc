@@ -1,0 +1,4 @@
+service vendor.secd-hal /vendor/bin/hw/vendor.semc.hardware.secd@1.0-service
+    class hal
+    user system
+    group system

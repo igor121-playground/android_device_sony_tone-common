@@ -10,7 +10,6 @@ $(call inherit-product, $(LOCAL_PATH)/ril-sodp/ril-sodp-vendor.mk)
 
 $(call inherit-product, $(LOCAL_PATH)/data/data.mk)
 
-$(call inherit-product, $(LOCAL_PATH)/gnss/gnss-vendor.mk)
 
 # Soong namespaces
 PRODUCT_SOONG_NAMESPACES += \
@@ -128,7 +127,6 @@ PRODUCT_PACKAGES += \
     libmm-qcamera \
     libqomx_core
 
-$(call inherit-product-if-exists, device/sony/tone-common/odm-camera.mk)
 
 # Permissions
 # ---------------------------------------------------------------------------

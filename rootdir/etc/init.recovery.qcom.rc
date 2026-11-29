@@ -1,0 +1,23 @@
+# Recovery-specific init for Sony tone (msm8996)
+#
+# The SODP 4.9 kernel only ships the configfs USB gadget (no android_usb), so
+# recovery must use the configfs path.  `bootable/recovery` creates the gadget
+# skeleton in its "on fs && sys.usb.configfs=1" action and binds UDC from
+# ${sys.usb.controller}.
+#
+# LineageOS recovery only starts adbd when sys.usb.config=adb, so request that
+# unconditionally; without this the recovery image is unreachable except
+# through fastboot.
+#
+on init
+    # Sony/legacy userspace expects the boot device under /dev/block/bootdevice.
+    # 'on init' runs after ueventd coldboot and before any service.
+    wait /dev/block/platform/soc/${ro.boot.bootdevice}
+    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+
+    # Select ADB early so that recovery does not cycle the gadget through
+    # "none" on startup.  adbd may fail its first start (functionfs is mounted
+    # later, in recovery's "on fs"); init restarts it and it succeeds.
+    setprop sys.usb.configfs 1
+    setprop sys.usb.controller 6a00000.dwc3
+    setprop sys.usb.config adb

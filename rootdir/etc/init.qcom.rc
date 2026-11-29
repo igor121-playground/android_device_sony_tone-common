@@ -1,0 +1,258 @@
+#
+# The USB configfs gadget setup lives in the SODP init.usb.rc.  Files below
+# /vendor/etc/init/hw/ are *not* scanned automatically (the directory scan is
+# non-recursive and init only imports init.<ro.hardware>.rc explicitly), so
+# pull it in here.
+import /vendor/etc/init/hw/init.usb.rc
+
+#
+# Main vendor init script for Sony "tone" (msm8996).
+#
+# Based on SODP q-mr1:
+#   device/sony/common/rootdir/vendor/etc/init/hw/init.common.rc
+#   device/sony/tone/rootdir/vendor/etc/init/init.tone.rc
+#   device/sony/tone/rootdir/vendor/etc/init/init.tone.pwr.rc
+#
+# LineageOS 18.1 starts SurfaceFlinger, the graphics composer, gralloc and the
+# other HAL services itself; they must not be started here.
+#
+
+import /vendor/etc/init/hw/init.qcom.power.rc
+
+on early-init
+    mount debugfs debugfs /sys/kernel/debug
+    chmod 0755 /sys/kernel/debug
+    chown root system /dev/kmsg
+    chmod 0620 /dev/kmsg
+
+    # ZRAM
+    write /sys/block/zram0/comp_algorithm lz4
+    write /proc/sys/vm/page-cluster 0
+
+on init
+    # ------------------------------------------------------------------
+    # /dev/block/bootdevice
+    #
+    # The fstab uses the absolute platform paths, so mounting does not depend
+    # on this alias; it exists for the SODP userspace (rmt_storage, qseecomd,
+    # tad_static, ...) which hardcodes /dev/block/bootdevice.
+    #
+    # 'on init' runs after ueventd finished coldboot (init waits for
+    # ro.cold_boot_done) and before *any* service is started, so the link is
+    # guaranteed to exist for every service below and for mount_all in 'on fs'.
+    # 'wait' makes this robust even if coldboot is slow.
+    # ------------------------------------------------------------------
+    wait /dev/block/platform/soc/${ro.boot.bootdevice}
+    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
+
+    # The RIL daemon needs the extra QMI port argument.  This cannot be a
+    # build.prop value because the build system splits values on whitespace.
+    setprop rild.libargs "-d /dev/smd11"
+
+    # qseecomd is needed by keymaster, which is needed by vold.
+    start vendor.qseecomd
+    start vndservicemanager
+
+    # QMI/QMUX socket for netmgrd/qti
+    mkdir /dev/socket/qmux_radio 0770 radio radio
+    # netmgrd's unix listener socket directory
+    mkdir /dev/socket/netmgr 0770 radio radio
+
+    # Enable subsystem restart (and ramdumps in userdebug/eng only)
+    write /sys/module/subsystem_restart/parameters/enable_ramdumps 0
+    write /sys/bus/msm_subsys/devices/subsys0/restart_level "RELATED"
+    write /sys/bus/msm_subsys/devices/subsys1/restart_level "RELATED"
+    write /sys/bus/msm_subsys/devices/subsys2/restart_level "RELATED"
+    write /sys/bus/msm_subsys/devices/subsys3/restart_level "RELATED"
+    write /sys/bus/msm_subsys/devices/subsys4/restart_level "RELATED"
+    write /sys/bus/msm_subsys/devices/subsys5/restart_level "RELATED"
+    write /sys/bus/msm_subsys/devices/subsys6/restart_level "RELATED"
+    write /sys/bus/msm_subsys/devices/subsys7/restart_level "RELATED"
+    write /sys/bus/msm_subsys/devices/subsys8/restart_level "RELATED"
+
+    mkdir /dev/bus 0755 root root
+    mkdir /dev/bus/usb 0755 root root
+
+    # CPUset setup (tone)
+    write /dev/cpuset/foreground/cpus 0-3
+    write /dev/cpuset/foreground/boost/cpus 0-3
+    write /dev/cpuset/background/cpus 0
+    write /dev/cpuset/system-background/cpus 0-1
+
+    # Default IRQ affinity to the primary cluster
+    write /proc/irq/default_smp_affinity 3
+
+    # Boot time file system tuning
+    write /sys/block/mmcblk0/queue/iostats 0
+    write /sys/block/mmcblk0/queue/scheduler cfq
+    write /sys/block/mmcblk0/queue/iosched/slice_idle 0
+    write /sys/block/mmcblk0/queue/read_ahead_kb 2048
+    write /sys/block/mmcblk0/queue/nr_requests 256
+
+on fs
+    mount_all /vendor/etc/fstab.qcom
+
+    # ------------------------------------------------------------------
+    # Remote processors
+    #
+    # The ADSP owns the SLIMbus/QMI service that makes the tasha codec
+    # enumerate, and the APR/GPR audio channels everything else talks to.
+    # Until it is booted nothing appears on the SLIMbus, the msm8996 ASoC
+    # card stays in -EPROBE_DEFER and the audio HAL finds no sound card.
+    # The SLPI runs the sensor DSP.  Both firmware images live on the
+    # (stock) modem partition mounted at /vendor/firmware_mnt above.
+    #
+    # SODP does this from init.qcom.{adsp,slpi}start.sh; doing the writes
+    # here avoids two extra shell scripts.  The properties then let
+    # adsprpcd.rc / sensors.rc enable their services.
+    # ------------------------------------------------------------------
+    write /sys/kernel/boot_adsp/boot 1
+    write /sys/kernel/boot_slpi/boot 1
+    setprop vendor.qcom.adspup 1
+    setprop vendor.qcom.slpiup 1
+
+    # persist partition
+    chown root system /mnt/vendor/persist
+    chmod 0771 /mnt/vendor/persist
+    mkdir /mnt/vendor/persist/bluetooth 0770 bluetooth bluetooth
+    mkdir /mnt/vendor/persist/bms 0700 root system
+    mkdir /mnt/vendor/persist/data 0700 system system
+    mkdir /mnt/vendor/persist/display 0770 system graphics
+    mkdir /mnt/vendor/persist/hvdcp_opti 0770 root system
+    mkdir /mnt/vendor/persist/time 0770 system system
+    mkdir /mnt/vendor/persist/battery 0700 system system
+    restorecon_recursive /mnt/vendor/persist
+
+on post-fs-data
+    # Directories used by the wireless subsystem
+    mkdir /data/misc/wifi 0770 wifi wifi
+    mkdir /data/misc/wifi/sockets 0770 wifi wifi
+    mkdir /data/misc/wifi/wpa_supplicant 0770 wifi wifi
+    mkdir /data/vendor/wifi 0771 wifi wifi
+    mkdir /data/vendor/wifi/wpa 0770 wifi wifi
+    mkdir /data/vendor/wifi/wpa/sockets 0770 wifi wifi
+    mkdir /data/misc/dhcp 0770 dhcp dhcp
+    chown dhcp dhcp /data/misc/dhcp
+    mkdir /data/hostapd 0770 system wifi
+
+    # Bluetooth
+    mkdir /data/vendor/bluetooth 2770 bluetooth bluetooth
+    # The BCM4359 has no factory MAC in /persist and the bootloader does not
+    # export ro.boot.btmacaddr, so generate one once (see the script).
+    start vendor.btaddr
+
+    # Audio
+    mkdir /data/vendor/audio 0770 audio audio
+    mkdir /data/audio 0770 media audio
+    chmod 2770 /data/audio
+    mkdir /data/misc/audio 0770 media audio
+
+    # Display
+    mkdir /data/vendor/display 0770 system graphics
+
+    # Sensors
+    mkdir /data/vendor/sensors 0770 system system
+    mkdir /data/misc/sensors 0770 system system
+
+    # TrustZone / keymaster
+    mkdir /data/misc/qsee 0770 system system
+    mkdir /data/vendor/tzstorage 0770 system system
+
+    # Camera (kept even though the camera HAL is not enabled yet)
+    mkdir /data/misc/camera 0770 camera camera
+    mkdir /data/vendor/camera 0770 camera camera
+
+    # NFC
+    mkdir /data/nfc 0770 nfc nfc
+    mkdir /data/nfc/param 0770 nfc nfc
+    mkdir /data/vendor/nfc 0770 nfc nfc
+
+    # Fingerprint
+    mkdir /data/vendor/fpc 0770 system system
+
+    # Data/QMI daemons.  These need /data/vendor/netmgr (netmgrd log) and
+    # /dev/socket/netmgr, so they are started here rather than from an early
+    # property trigger (build.prop properties are set before /data exists).
+    mkdir /data/vendor/netmgr 0770 radio radio
+    mkdir /data/vendor/radio 0770 system radio
+    start qti
+    start atfwd
+
+# Sony/tone bring-up: always expose ADB over USB on debuggable builds,
+# independently of the (optional) USB HAL / framework USB manager.
+on property:ro.debuggable=1
+    setprop sys.usb.config adb
+
+on boot
+    # Touch panel: cover mode, glove mode and tap-to-wake
+    chown system system /sys/devices/virtual/input/clearpad/cover_mode_enabled
+    chown system system /sys/devices/virtual/input/clearpad/cover_win_bottom
+    chown system system /sys/devices/virtual/input/clearpad/cover_win_left
+    chown system system /sys/devices/virtual/input/clearpad/cover_win_right
+    chown system system /sys/devices/virtual/input/clearpad/cover_win_top
+    chown system system /sys/devices/virtual/input/clearpad/wakeup_gesture
+    chmod 0660 /sys/devices/virtual/input/clearpad/wakeup_gesture
+    chown system system /sys/devices/virtual/input/clearpad/glove
+    chmod 0660 /sys/devices/virtual/input/clearpad/glove
+
+    # Frame buffer
+    chown system graphics /sys/class/graphics/fb0/idle_time
+    chmod 0664 /sys/class/graphics/fb0/idle_time
+    chown system graphics /sys/class/graphics/fb0/mode
+    chmod 0664 /sys/class/graphics/fb0/mode
+    chown system graphics /sys/devices/virtual/graphics/fb0/msm_cmd_autorefresh_en
+    chmod 0664 /sys/devices/virtual/graphics/fb0/msm_cmd_autorefresh_en
+
+    # Panel
+    chown system system /sys/devices/mdss_dsi_panel/panel_id
+    chmod 0440 /sys/devices/mdss_dsi_panel/panel_id
+    chown system graphics /sys/devices/mdss_dsi_panel/pcc_profile
+    chmod 0664 /sys/devices/mdss_dsi_panel/pcc_profile
+
+    # Bluetooth rfkill / LPM
+    chown bluetooth bluetooth /sys/class/rfkill/rfkill0/state
+    chmod 0660 /sys/class/rfkill/rfkill0/state
+    chown bluetooth bluetooth /sys/class/rfkill/rfkill0/device/extldo
+    chmod 0660 /sys/class/rfkill/rfkill0/device/extldo
+    chown bluetooth bluetooth /proc/bluetooth/sleep/lpm
+    chown bluetooth bluetooth /proc/bluetooth/sleep/btwrite
+    chmod 0660 /proc/bluetooth/sleep/lpm
+    chmod 0660 /proc/bluetooth/sleep/btwrite
+
+    # RQBalance-PowerHAL power server socket
+    mkdir /dev/socket/powerhal 0773 system system
+
+    # Network tuning
+    write /proc/sys/net/core/rmem_max 8388608
+    write /proc/sys/net/core/wmem_max 8388608
+    write /proc/sys/net/netfilter/nf_conntrack_tcp_be_liberal 1
+    write /proc/sys/kernel/printk "6 6 1 7"
+    setrlimit 4 -1 -1
+    write /proc/sys/kernel/dmesg_restrict 0
+
+on property:sys.boot_completed=1
+    # Runtime file system tuning
+    write /sys/block/mmcblk0/queue/read_ahead_kb 128
+    write /sys/block/mmcblk0/queue/nr_requests 128
+    write /sys/block/mmcblk0/queue/iostats 1
+    swapon_all /vendor/etc/fstab.qcom
+    write /proc/sys/vm/swappiness 25
+
+# Data/QMI services
+# netmgrd is started by the stock vendor netmgrd.rc (vendor.netmgrd).
+service qti /vendor/bin/qti
+    class main
+    user radio
+    group radio
+    capabilities BLOCK_SUSPEND NET_ADMIN NET_RAW
+    disabled
+
+service atfwd /vendor/bin/ATFWD-daemon
+    class main
+    user radio
+    group radio
+    disabled
+
+on property:persist.vendor.data.mode=concurrent
+    start qti
+    start atfwd

@@ -1,0 +1,55 @@
+# Android fstab for Sony tone (dora / Xperia X Performance), msm8996 / eMMC
+#
+# Used twice:
+#   * copied to the boot ramdisk as /fstab.qcom -> first-stage mount (2SI)
+#   * /vendor/etc/fstab.qcom -> mount_all from init.qcom.rc
+#
+# All entries use the absolute platform path of the eMMC controller:
+#   /dev/block/platform/soc/7464900.sdhci/by-name/<partition>
+# Those symlinks are created by init/ueventd while processing the block
+# uevents; first-stage init does that for every "first_stage_mount" entry
+# before it mounts anything, so the mount path has no dependency on
+# /dev/block/bootdevice.
+#
+# /dev/block/bootdevice is still created by init.qcom.rc and
+# init.recovery.qcom.rc in "on init" (after ueventd coldboot, before any
+# service) because Sony userspace (rmt_storage, qseecomd, tad_static, ...)
+# refers to it.
+#
+# dora has no vendor partition: the 400 MiB "oem" partition holds /vendor.
+
+# ---------------------------------------------------------------------------
+# Early mounted (first stage) partitions
+# ---------------------------------------------------------------------------
+/dev/block/platform/soc/7464900.sdhci/by-name/system    /system    ext4    ro,barrier=1                             wait,first_stage_mount,recoveryonly
+/dev/block/platform/soc/7464900.sdhci/by-name/oem       /vendor    ext4    ro,barrier=1                             wait,first_stage_mount,recoveryonly
+
+# ---------------------------------------------------------------------------
+# Mounted by mount_all
+# ---------------------------------------------------------------------------
+/dev/block/platform/soc/7464900.sdhci/by-name/userdata  /data      f2fs    nosuid,nodev,noatime,inline_xattr,flush_merge,data_flush wait,check,formattable,quota,reservedsize=128M
+/dev/block/platform/soc/7464900.sdhci/by-name/userdata  /data      ext4    nosuid,nodev,noatime,barrier=1,noauto_da_alloc       wait,check,formattable,quota,reservedsize=128M
+/dev/block/platform/soc/7464900.sdhci/by-name/cache     /cache     ext4    nosuid,nodev,noatime,barrier=1,data=ordered,noauto_da_alloc,errors=panic wait,check,formattable
+
+/dev/block/platform/soc/7464900.sdhci/by-name/persist   /mnt/vendor/persist  ext4  noatime,nosuid,nodev,barrier=1,data=ordered,nodelalloc,errors=panic  wait,notrim
+/dev/block/platform/soc/7464900.sdhci/by-name/dsp       /vendor/dsp          ext4  ro,nosuid,nodev,barrier=1,data=ordered,nodelalloc,errors=panic      wait,notrim
+/dev/block/platform/soc/7464900.sdhci/by-name/modem     /vendor/firmware_mnt vfat  ro,shortname=lower,uid=1000,gid=1000,dmask=227,fmask=337,context=u:object_r:vendor_firmware_file:s0  wait
+
+# ---------------------------------------------------------------------------
+# Raw partitions
+# ---------------------------------------------------------------------------
+/dev/block/platform/soc/7464900.sdhci/by-name/boot         /boot          emmc    defaults    defaults
+/dev/block/platform/soc/7464900.sdhci/by-name/FOTAKernel   /recovery      emmc    defaults    defaults
+/dev/block/platform/soc/7464900.sdhci/by-name/apps_log     /misc          emmc    defaults    defaults
+/dev/block/platform/soc/7464900.sdhci/by-name/frp          /persistent    emmc    defaults    defaults
+
+# ---------------------------------------------------------------------------
+# Swap
+# ---------------------------------------------------------------------------
+/dev/block/zram0               none      swap    defaults    zramsize=1073741824,max_comp_streams=4
+
+# ---------------------------------------------------------------------------
+# vold managed
+# ---------------------------------------------------------------------------
+/devices/platform/soc/74a4900.sdhci/mmc_host/mmc*                      auto  auto  nosuid,nodev  voldmanaged=sdcard1:auto,encryptable=userdata
+/devices/platform/soc/6a00000.ssusb/6a00000.dwc3/xhci-hcd.0.auto/usb*  auto  auto  nosuid,nodev  voldmanaged=usb:auto

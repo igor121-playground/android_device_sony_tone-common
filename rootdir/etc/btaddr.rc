@@ -1,0 +1,10 @@
+# Generate /data/vendor/bluetooth/bluetooth_bdaddr on first boot.
+#
+# Started explicitly from 'on post-fs-data' in init.qcom.rc (after /data is
+# mounted), before the Bluetooth HAL is ever asked to initialize.
+service vendor.btaddr /vendor/bin/init.qcom.btaddr.sh
+    class core
+    user root
+    group root system
+    oneshot
+    disabled

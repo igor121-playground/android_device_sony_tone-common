@@ -1,0 +1,7 @@
+# TA Daemon
+service vendor.tad_static /vendor/bin/tad_static /dev/block/bootdevice/by-name/TA 0,16
+    class core
+    user root
+    group root system wakelock
+    socket tad stream 0660 system system
+    shutdown critical
